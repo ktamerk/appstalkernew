@@ -1,15 +1,15 @@
 import express from 'express';
 import { db } from '../db';
 import { collections, collectionApps } from '../../shared/schema';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken, AuthRequest } from '../middleware/auth';
 import { eq, and, desc } from 'drizzle-orm';
 
 const router = express.Router();
 
 // Get all collections for current user
-router.get('/my', authenticateToken, async (req, res) => {
+router.get('/my', authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const userId = (req as any).user.userId;
+    const userId = req.userId!;
     
     const userCollections = await db
       .select()
@@ -115,9 +115,9 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create new collection
-router.post('/', authenticateToken, async (req, res) => {
+router.post('/', authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const userId = (req as any).user.userId;
+    const userId = req.userId!;
     const { title, description, isPublic = true, apps } = req.body;
     
     if (!title) {
@@ -155,9 +155,9 @@ router.post('/', authenticateToken, async (req, res) => {
 });
 
 // Update collection
-router.put('/:id', authenticateToken, async (req, res) => {
+router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const userId = (req as any).user.userId;
+    const userId = req.userId!;
     const { id } = req.params;
     const { title, description, isPublic } = req.body;
     
@@ -187,9 +187,9 @@ router.put('/:id', authenticateToken, async (req, res) => {
 });
 
 // Delete collection
-router.delete('/:id', authenticateToken, async (req, res) => {
+router.delete('/:id', authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const userId = (req as any).user.userId;
+    const userId = req.userId!;
     const { id } = req.params;
     
     const collection = await db.query.collections.findFirst({
@@ -214,9 +214,9 @@ router.delete('/:id', authenticateToken, async (req, res) => {
 });
 
 // Add app to collection
-router.post('/:id/apps', authenticateToken, async (req, res) => {
+router.post('/:id/apps', authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const userId = (req as any).user.userId;
+    const userId = req.userId!;
     const { id } = req.params;
     const { packageName, appName, appIcon, platform, note } = req.body;
     
@@ -252,9 +252,9 @@ router.post('/:id/apps', authenticateToken, async (req, res) => {
 });
 
 // Remove app from collection
-router.delete('/:id/apps/:appId', authenticateToken, async (req, res) => {
+router.delete('/:id/apps/:appId', authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const userId = (req as any).user.userId;
+    const userId = req.userId!;
     const { id, appId } = req.params;
     
     const collection = await db.query.collections.findFirst({
