@@ -81,12 +81,38 @@
             padding: 50px 20px 20px 20px;
             text-align: center;
             border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
         }
         
         .screen-title h2 {
             font-size: 24px;
             color: #1A1A1A;
             font-weight: 700;
+            flex: 1;
+        }
+        
+        .menu-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1A1A1A;
+            font-size: 20px;
+            background: #F0F2FF;
+            cursor: pointer;
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .menu-button:active {
+            background: #E0E3FF;
         }
         
         .screen-content {
@@ -1027,6 +1053,7 @@
                 <div class="screen">
                     <div class="screen-title">
                         <h2>Profile</h2>
+                        <div class="menu-button" title="Settings">⋮</div>
                     </div>
                     <div class="profile-header">
                         <div class="profile-top">
