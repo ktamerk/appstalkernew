@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useLayoutEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, Image } from 'react-native';
 import api from '../../services/api';
 import { API_ENDPOINTS } from '../../config/api';
@@ -19,6 +19,23 @@ export default function ProfileScreen({ route, navigation }: any) {
   const [apps, setApps] = useState([]);
   const [loading, setLoading] = useState(true);
   const username = route?.params?.username;
+
+  useLayoutEffect(() => {
+    if (!username) {
+      navigation.setOptions({
+        headerRight: () => (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Settings')}
+            style={{ marginRight: 15 }}
+          >
+            <View style={styles.menuButton}>
+              <Text style={styles.menuButtonText}>⋮</Text>
+            </View>
+          </TouchableOpacity>
+        ),
+      });
+    }
+  }, [navigation, username]);
 
   useEffect(() => {
     loadProfile();
@@ -136,12 +153,6 @@ export default function ProfileScreen({ route, navigation }: any) {
                 <Text style={styles.editButtonText}>Manage Apps</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              style={styles.settingsButton}
-              onPress={() => navigation.navigate('Settings')}
-            >
-              <Text style={styles.settingsButtonText}>⚙️ Settings</Text>
-            </TouchableOpacity>
           </>
         )}
       </View>
@@ -352,5 +363,18 @@ const styles = StyleSheet.create({
     color: '#666',
     fontSize: 14,
     padding: 20,
+  },
+  menuButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F0F2FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  menuButtonText: {
+    fontSize: 20,
+    color: '#1A1A1A',
+    fontWeight: '600',
   },
 });
