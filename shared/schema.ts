@@ -33,6 +33,9 @@ export const installedApps = pgTable('installed_apps', {
   isVisible: boolean('is_visible').default(true).notNull(),
 }, (table) => ({
   uniqueUserApp: unique().on(table.userId, table.packageName),
+  packageNameIdx: index('installed_apps_package_name_idx').on(table.packageName),
+  visibilityIdx: index('installed_apps_visibility_idx').on(table.isVisible),
+  packageVisibilityIdx: index('installed_apps_pkg_vis_idx').on(table.packageName, table.isVisible),
 }));
 
 export const follows = pgTable('follows', {

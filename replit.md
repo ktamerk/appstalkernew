@@ -32,6 +32,9 @@ Appstalker is a cross-platform mobile social networking application that allows 
 - FriendRequests: pending friend requests
 - Likes: likes on profiles
 - Notifications: real-time notifications for app installations and social actions
+- Collections: user-created app collections/lists
+- CollectionApps: apps within collections
+- ActivityLogs: user action tracking
 
 ## Deployment & Setup Files
 - **DEPLOYMENT_GUIDE.md** - Tam deployment guide (GitHub + Android Emulator)
@@ -43,6 +46,12 @@ Appstalker is a cross-platform mobile social networking application that allows 
 - **activity_logs** table: Tracks all user actions (login, profile_update, app_install, follow, like, etc) with metadata, IP address, and user agent
 
 ## Recent Changes
+- 2025-11-13: **App Discovery Features** - Three major features implemented:
+  - **Trending Apps**: GET /api/apps/trending endpoint shows most installed apps across platform
+  - **Collections System**: Full CRUD for user-created app collections (/api/collections/*) with composite indexes
+  - **Advanced Search**: GET /api/apps/search/:packageName/users finds users who have specific app
+  - **Feed Tabs**: Refactored FeedScreen into tab controller with FollowingFeed and TrendingFeed components
+  - **Database**: Added collections and collection_apps tables with performance indexes
 - 2025-11-13: **Real App Icons Implementation**:
   - **react-native-device-apps**: Added package to extract installed app icons from device packages
   - **InstalledAppsService**: Created service to get apps with real Base64 icons from Android PackageManager
