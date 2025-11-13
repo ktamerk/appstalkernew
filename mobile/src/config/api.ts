@@ -50,6 +50,8 @@ export const API_ENDPOINTS = {
     MY_APPS: '/api/apps/me',
     VISIBILITY: (appId: string) => `/api/apps/${appId}/visibility`,
     VISIBILITY_BULK: '/api/apps/visibility/bulk',
+    TRENDING: '/api/apps/trending',
+    SEARCH_USERS: (packageName: string) => `/api/apps/search/${packageName}/users`,
   },
   SOCIAL: {
     FOLLOW: (userId: string) => `/api/social/follow/${userId}`,
@@ -66,5 +68,15 @@ export const API_ENDPOINTS = {
     ALL: '/api/notifications',
     MARK_READ: (id: string) => `/api/notifications/${id}/read`,
     READ_ALL: '/api/notifications/read-all',
+  },
+  COLLECTIONS: {
+    MY: '/api/collections/my',
+    USER: (username: string) => `/api/collections/user/${username}`,
+    GET: (id: string) => `/api/collections/${id}`,
+    CREATE: '/api/collections',
+    UPDATE: (id: string) => `/api/collections/${id}`,
+    DELETE: (id: string) => `/api/collections/${id}`,
+    ADD_APP: (id: string) => `/api/collections/${id}/apps`,
+    REMOVE_APP: (id: string, appId: string) => `/api/collections/${id}/apps/${appId}`,
   },
 };
