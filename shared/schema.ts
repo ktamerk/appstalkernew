@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, boolean, integer, unique } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uuid, boolean, integer, unique, index } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 export const users = pgTable('users', {
@@ -85,6 +85,33 @@ export const activityLogs = pgTable('activity_logs', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+export const collections = pgTable('collections', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }).notNull(),
+  title: text('title').notNull(),
+  description: text('description'),
+  isPublic: boolean('is_public').default(true).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (table) => ({
+  userIdIdx: index('collections_user_id_idx').on(table.userId),
+}));
+
+export const collectionApps = pgTable('collection_apps', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  collectionId: uuid('collection_id').references(() => collections.id, { onDelete: 'cascade' }).notNull(),
+  packageName: text('package_name').notNull(),
+  appName: text('app_name').notNull(),
+  appIcon: text('app_icon'),
+  platform: text('platform').notNull(),
+  note: text('note'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (table) => ({
+  uniqueCollectionApp: unique().on(table.collectionId, table.packageName),
+  collectionIdIdx: index('collection_apps_collection_id_idx').on(table.collectionId),
+  packageNameIdx: index('collection_apps_package_name_idx').on(table.packageName),
+}));
+
 export const usersRelations = relations(users, ({ one, many }) => ({
   profile: one(profiles, {
     fields: [users.id],
@@ -98,6 +125,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   likes: many(likes),
   notifications: many(notifications),
   activityLogs: many(activityLogs),
+  collections: many(collections),
 }));
 
 export const profilesRelations = relations(profiles, ({ one, many }) => ({
@@ -167,5 +195,20 @@ export const activityLogsRelations = relations(activityLogs, ({ one }) => ({
   user: one(users, {
     fields: [activityLogs.userId],
     references: [users.id],
+  }),
+}));
+
+export const collectionsRelations = relations(collections, ({ one, many }) => ({
+  user: one(users, {
+    fields: [collections.userId],
+    references: [users.id],
+  }),
+  apps: many(collectionApps),
+}));
+
+export const collectionAppsRelations = relations(collectionApps, ({ one }) => ({
+  collection: one(collections, {
+    fields: [collectionApps.collectionId],
+    references: [collections.id],
   }),
 }));

@@ -9,6 +9,7 @@ import profileRoutes from './routes/profile';
 import appsRoutes from './routes/apps';
 import socialRoutes from './routes/social';
 import notificationRoutes from './routes/notifications';
+import collectionsRoutes from './routes/collections';
 import { setupWebSocket } from './websocket';
 
 dotenv.config();
@@ -29,7 +30,8 @@ app.get('/', (req, res) => {
       profile: '/api/profile',
       apps: '/api/apps',
       social: '/api/social',
-      notifications: '/api/notifications'
+      notifications: '/api/notifications',
+      collections: '/api/collections'
     }
   });
 });
@@ -39,6 +41,7 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/apps', appsRoutes);
 app.use('/api/social', socialRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/collections', collectionsRoutes);
 
 const server = createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });

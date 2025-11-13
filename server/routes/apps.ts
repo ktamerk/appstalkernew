@@ -1,8 +1,8 @@
 import express from 'express';
 import { db } from '../db';
-import { installedApps, follows, notifications } from '../../shared/schema';
+import { installedApps, follows, notifications, users, profiles } from '../../shared/schema';
 import { authenticateToken, AuthRequest } from '../middleware/auth';
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, and, inArray, sql, desc } from 'drizzle-orm';
 import { broadcastToUser } from '../websocket';
 
 const router = express.Router();
@@ -200,6 +200,74 @@ router.post('/visibility/bulk', authenticateToken, async (req: AuthRequest, res)
   } catch (error) {
     console.error('Bulk update app visibility error:', error);
     res.status(500).json({ error: 'Failed to update apps visibility' });
+  }
+});
+
+// Get trending apps (most installed by visible apps)
+router.get('/trending', async (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit as string) || 50;
+    
+    // Get top installed apps by count (only visible apps)
+    const trendingApps = await db
+      .select({
+        packageName: installedApps.packageName,
+        appName: installedApps.appName,
+        appIcon: installedApps.appIcon,
+        platform: installedApps.platform,
+        installCount: sql<number>`count(*)::int`,
+      })
+      .from(installedApps)
+      .where(eq(installedApps.isVisible, true))
+      .groupBy(
+        installedApps.packageName,
+        installedApps.appName,
+        installedApps.appIcon,
+        installedApps.platform
+      )
+      .orderBy(desc(sql`count(*)`))
+      .limit(limit);
+    
+    res.json({ apps: trendingApps });
+  } catch (error) {
+    console.error('Get trending apps error:', error);
+    res.status(500).json({ error: 'Failed to get trending apps' });
+  }
+});
+
+// Search users by app (who uses this app?)
+router.get('/search/:packageName/users', async (req, res) => {
+  try {
+    const { packageName } = req.params;
+    const limit = parseInt(req.query.limit as string) || 20;
+    
+    // Get users who have this app visible
+    const usersWithApp = await db
+      .select({
+        user: users,
+        profile: profiles,
+      })
+      .from(installedApps)
+      .innerJoin(users, eq(installedApps.userId, users.id))
+      .innerJoin(profiles, eq(profiles.userId, users.id))
+      .where(and(
+        eq(installedApps.packageName, packageName),
+        eq(installedApps.isVisible, true)
+      ))
+      .limit(limit);
+    
+    res.json({
+      users: usersWithApp.map(({ user, profile }) => ({
+        userId: user.id,
+        username: user.username,
+        displayName: profile.displayName,
+        bio: profile.bio,
+        avatarUrl: profile.avatarUrl,
+      })),
+    });
+  } catch (error) {
+    console.error('Search users by app error:', error);
+    res.status(500).json({ error: 'Failed to search users' });
   }
 });
 
